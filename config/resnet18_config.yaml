@@ -1,0 +1,83 @@
+# ===========================================================================
+# ResNet18 PTQ Quantization & Compilation Config (march=bayes-e, X5 Platform)
+# Model Source: torchvision.models.resnet18 (ImageNet pretrained)
+# ===========================================================================
+
+# Model Parameters Group
+model_parameters:
+  # Path to the original floating-point ONNX model file
+  onnx_model: '../model/resnet18_opset11.onnx'
+
+  # Target processor architecture: bayes-e(X5)/ bernoulli2(X3&J3)
+  march: 'bayes-e'
+
+  # Filename prefix for the converted deployable model binary
+  output_model_file_prefix: 'resnet18_224x224_featuremap'
+
+  # Directory where model conversion outputs will be stored
+  working_dir: '../model_output'
+
+  # Whether to dump intermediate outputs of all layers (for debugging purposes)
+  layer_out_dump: False
+
+# Input Information Group
+input_parameters:
+  # Name of the original model's input node (must match the name in the ONNX model)
+  input_name: 'input'
+
+  # featuremap: float32 passthrough. Normalization is performed externally in application code,
+  # and the board receives the pre-normalized float32 values directly.
+  input_type_train: 'featuremap'
+
+  # Input tensor layout of the original model
+  input_layout_train: 'NCHW'
+
+  # Input tensor shape of the original model (1xCxHxW)
+  input_shape: '1x3x224x224'
+
+  # Batch size of the model during actual execution on-board
+  input_batch: 1
+
+  # Under 'featuremap' input mode, we bypass internal BPU normalization
+  norm_type: 'no_preprocess'
+
+  # featuremap: float32 direct input. The board doesn't require a -128 offset or type conversion.
+  input_type_rt: 'featuremap'
+
+  # The input tensor layout that the on-board heterogeneous model expects
+  input_layout_rt: 'NCHW'
+
+# Calibration Parameters Group
+calibration_parameters:
+  # Directory of the calibration samples (preprocessed float32 NCHW, normalized range: ~-2.1 to 2.6)
+  cal_data_dir: '../calibration_data_featuremap'
+
+  # Data storage type of the calibration binary files
+  cal_data_type: 'float32'
+
+  # Disable internal toolchain image preprocessing since we handled it manually
+  preprocess_on: False
+
+  # Calibration algorithm: default / mix / kl / max / load / skip
+  # 'default': auto search strategy; 'mix': multi-method search, usually yields best accuracy
+  calibration_type: 'default'
+
+  # Whether to run calibration per channel (strongly recommended for better INT8 accuracy)
+  per_channel: True
+
+# Compiler Parameters Group
+compiler_parameters:
+  # Optimization strategy: latency (prioritize execution speed) / bandwidth (prioritize DDR access bandwidth)
+  compile_mode: 'latency'
+
+  # Whether to enable verbose compiler debug logging
+  debug: False
+
+  # Number of BPU cores to run the model on (X5 BPU single-core execution)
+  core_num: 1
+
+  # Model compilation optimization level: O2 (default and recommended)
+  optimize_level: 'O2'
+
+  # Number of parallel compilation processes/jobs
+  jobs: 22

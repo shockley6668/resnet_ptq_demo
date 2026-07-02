@@ -1,0 +1,35 @@
+# Calibration and test images (downloaded / generated, large)
+calibration_data/
+calibration_data_featuremap/
+calibration_data_rgb/
+test_images/
+
+# Exported ONNX models and checker artifacts
+model/*.onnx
+model/.hb_check/
+model/*.log
+
+# Conversion outputs (bin, onnx intermediates, perf reports)
+model_output/*
+!model_output/.gitkeep
+
+# Toolchain and compilation logs
+*.log
+logs/
+config/*.log
+verifier_output/
+
+# Build artifacts
+board_infer/build/
+__pycache__/
+*.pyc
+*.pyo
+.Python
+*.egg-info/
+
+# Editor / OS
+.DS_Store
+*.swp
+*~
+.vscode/
+.idea/
